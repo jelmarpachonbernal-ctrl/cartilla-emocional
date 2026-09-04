@@ -1,0 +1,19 @@
+{
+  "name": "whatsapp-cloud-api-bot",
+  "version": "1.0.0",
+  "description": "Bot de WhatsApp Cloud API para Pachon Solutions (Jackie)",
+  "main": "src/server.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "test:webhook": "node scripts/test-webhook.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2"
+  }
+}
