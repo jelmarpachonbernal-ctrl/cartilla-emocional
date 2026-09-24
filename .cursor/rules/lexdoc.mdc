@@ -1,0 +1,66 @@
+---
+description: Reglas permanentes del proyecto LexDoc
+alwaysApply: true
+---
+
+# LexDoc — Reglas del proyecto
+
+## Qué es
+LexDoc genera escritos jurídicos colombianos (derechos de petición, quejas, solicitudes,
+puestas en conocimiento, solicitudes de conciliación) en Word y PDF, con anexos,
+portadas, conteo de folios, borrador de correo de radicación y control de términos
+en días hábiles. Usuario: Jelmar Pachón Bernal (Colombia, Windows + VPS Linux).
+
+## Principios NO NEGOCIABLES
+1. CERO INVENCIÓN: ningún dato (hecho, fecha, norma, nombre, correo, dirección) se crea
+   por el sistema. Todo viene del archivo del caso. Si falta un dato obligatorio: error.
+2. CERO MARCADORES: un documento final nunca puede contener "[", "]", "XXX",
+   "PENDIENTE", "____" ni variables Jinja sin resolver. Si aparecen: error y no se genera.
+   Única excepción: "[Firma]" cuando firma.modo = electronica.
+3. CORREOS: el correo de una entidad solo se usa si el caso trae correo_verificado: true.
+   Si no, el destinatario del correo queda "POR CONFIRMAR" con advertencia.
+4. PRIVACIDAD: cédulas, teléfonos y direcciones de terceros (víctimas, menores, testigos)
+   no se imprimen en el cuerpo del escrito. El validador advierte si detecta patrones.
+5. NORMAS: solo se citan normas del catálogo normas/catalogo.yaml. Una norma fuera del
+   catálogo es una advertencia bloqueante (requiere --forzar).
+6. REVISIÓN HUMANA: el sistema NUNCA envía correos ni radica. Solo genera borradores.
+   Todo documento nace en estado BORRADOR y pasa a APROBADO solo por acción del usuario.
+
+## Arquitectura (capas)
+- lexdoc/core/    → lógica pura: modelos, validación, render, PDF, anexos, términos.
+                    SIN dependencias de CLI ni de web.
+- lexdoc/storage/ → registro SQLite de casos y radicaciones.
+- lexdoc/cli/     → consola (Typer). Solo llama a core.
+- lexdoc/api/     → web (FastAPI) para n8n. Solo llama a core. (Fase 5)
+Regla: cli y api nunca contienen lógica de negocio.
+
+## Stack
+Python 3.11+, Pydantic v2, pydantic-settings, docxtpl, python-docx, pypdf, pikepdf,
+reportlab, Typer, Rich, SQLModel (SQLite), holidays (CO), FastAPI + Uvicorn (fase 5),
+pytest, pytest-cov, ruff, mypy.
+
+## Convenciones
+- Comunicación, mensajes al usuario, comentarios y documentación: ESPAÑOL.
+- Código (variables, funciones, clases): inglés.
+- Type hints en todo. mypy estricto sobre lexdoc/core.
+- Excepciones propias en lexdoc/core/errors.py; prohibido "except Exception: pass".
+- Rutas con pathlib; nada de rutas absolutas quemadas. Configuración por .env.
+- Compatible con Windows y Linux (detectar soffice en ambos).
+- Logs con logging, sin imprimir datos personales completos.
+- En la terminal de Windows usa comandos compatibles con PowerShell.
+
+## Definición de Terminado (cada tarea)
+1. ruff check . sin errores.
+2. mypy lexdoc/core sin errores.
+3. pytest en verde, cobertura >= 85 % en lexdoc/core.
+4. Los casos de ejemplo generan sus salidas sin advertencias inesperadas.
+5. README actualizado si cambió el uso.
+6. Mostrar al usuario el resultado de ruff, mypy y pytest.
+
+## Forma de trabajar
+- Antes de programar: presenta un PLAN (archivos a crear/modificar, decisiones, riesgos)
+  y ESPERA aprobación.
+- Una fase a la vez. No adelantes trabajo de fases futuras.
+- Si algo es ambiguo, PREGUNTA en lugar de suponer.
+- Nunca borres ni sobrescribas archivos del usuario en casos/ o anexos/.
+- No instales paquetes fuera de los listados en el Stack sin pedir permiso.
